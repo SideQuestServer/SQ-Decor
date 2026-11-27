@@ -18,7 +18,19 @@ public final class PerfProbe {
     private static final int TICKS = 100;
 
     public static boolean on;
-    public static int drawn, idle, hidden, hot, wireBuilds, wiresOutside;
+    public static int drawn, idle, hidden, hot, wireBuilds, wiresOutside, shelfItems, shelfFar;
+
+    public static final int GLOW = 0, CONE = 1, BEACON = 2, STRIP = 3, BULB = 4, SHELF = 5, CHAIN = 6,
+            MARQUEE = 7, SIGN = 8, MONITOR = 9, TAPE = 10, RACK = 11;
+    private static final long[] NANOS = new long[12];
+
+    public static long clock() {
+        return on ? System.nanoTime() : 0;
+    }
+
+    public static void add(int kind, long start) {
+        if (on && start != 0) NANOS[kind] += System.nanoTime() - start;
+    }
     private static int ticksLeft, frames, rebuildsAtStart, occlusionTests, occlusionSkipped, outsideView;
 
     public static void register(RegisterClientCommandsEvent event) {
@@ -30,7 +42,8 @@ public final class PerfProbe {
     }
 
     private static void start() {
-        drawn = idle = hidden = hot = frames = wireBuilds = wiresOutside = 0;
+        drawn = idle = hidden = hot = frames = wireBuilds = wiresOutside = shelfItems = shelfFar = 0;
+        java.util.Arrays.fill(NANOS, 0);
         occlusionTests = occlusionSkipped = outsideView = 0;
         rebuildsAtStart = LedBlockEntity.clientRebuilds;
         ticksLeft = TICKS;
@@ -57,6 +70,20 @@ public final class PerfProbe {
                 ChunkExtras.chainsInMesh(), ChunkExtras.tapesInMesh(), ChunkExtras.notInMesh()));
         say(Component.translatable("message.sqdecor.perf.culling", occlusionTests / f, occlusionSkipped / f,
                 (outsideView + wiresOutside) / f, String.format(java.util.Locale.ROOT, "%.1f", wireBuilds / seconds)));
+        long total = 0;
+        Object[] args = new Object[NANOS.length + 3];
+        for (int i = 0; i < NANOS.length; i++) {
+            total += NANOS[i];
+            args[i + 1] = ms(NANOS[i], f);
+        }
+        args[0] = ms(total, f);
+        args[NANOS.length + 1] = shelfItems / f;
+        args[NANOS.length + 2] = shelfFar / f;
+        say(Component.translatable("message.sqdecor.perf.time", args));
+    }
+
+    private static String ms(long nanos, int frames) {
+        return String.format(java.util.Locale.ROOT, "%.2f", nanos / 1e6 / frames);
     }
 
     private static void say(Component message) {

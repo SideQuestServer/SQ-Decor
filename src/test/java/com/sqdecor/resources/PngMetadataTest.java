@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 class PngMetadataTest {
     private static final byte[] SIGNATURE = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n'};
     private static final Set<String> KEEP = Set.of("IHDR", "PLTE", "tRNS", "IDAT", "IEND", "acTL", "fcTL", "fdAT",
-            "gAMA", "cHRM", "sRGB", "iCCP", "cICP", "sBIT", "pHYs");
+            "gAMA", "cHRM", "sRGB", "iCCP", "cICP", "sBIT", "pHYs", "caBX");
 
     static List<String> problems(byte[] data) {
         List<String> out = new ArrayList<>();

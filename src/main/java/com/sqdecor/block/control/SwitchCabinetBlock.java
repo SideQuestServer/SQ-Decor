@@ -2,6 +2,7 @@ package com.sqdecor.block.control;
 
 import com.mojang.serialization.MapCodec;
 import com.sqdecor.block.industrial.Industrial;
+import com.sqdecor.block.industrial.PaintedBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,7 +27,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class SwitchCabinetBlock extends HorizontalDirectionalBlock {
+public class SwitchCabinetBlock extends HorizontalDirectionalBlock implements PaintedBlock {
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     private final VoxelShape[] shapes = new VoxelShape[4];
     private final boolean wall;
@@ -86,5 +87,17 @@ public class SwitchCabinetBlock extends HorizontalDirectionalBlock {
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return shapes[state.getValue(FACING).get2DDataValue()];
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(BlockState state, net.minecraft.world.phys.HitResult target,
+                                       net.minecraft.world.level.LevelReader level, BlockPos pos, Player player) {
+        return Industrial.pick(state, level, pos);
+    }
+
+    @Override
+    protected java.util.List<ItemStack> getDrops(BlockState state,
+            net.minecraft.world.level.storage.loot.LootParams.Builder builder) {
+        return Industrial.withPaint(super.getDrops(state, builder), builder);
     }
 }

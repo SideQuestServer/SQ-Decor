@@ -53,16 +53,23 @@ public class SQDecorClient {
         modBus.addListener(SQDecorClient::registerItemColors);
         modBus.addListener(SQDecorClient::registerIndustrialBlockColors);
         modBus.addListener(SQDecorClient::registerIndustrialItemColors);
+        modBus.addListener(SQDecorClient::registerCableColors);
+        modBus.addListener(SQDecorClient::registerCableItemColors);
         modBus.addListener(SQDecorClient::registerModelLoaders);
         modBus.addListener(SQDecorClient::registerRenderers);
         modBus.addListener(SQDecorClient::registerReloadListeners);
         modBus.addListener((ModelEvent.BakingCompleted event) -> {
             GlowRenderer.clearCache();
+            com.sqdecor.client.model.TemplateModel.clearColors();
             com.sqdecor.client.render.HotBulbs.clear();
             com.sqdecor.client.render.ChunkExtras.reload();
         });
         modBus.addListener(SQDecorClient::wrapLedModels);
         modBus.addListener(SQDecorClient::wrapTemplateModels);
+        modBus.addListener(SQDecorClient::registerFloorModels);
+        modBus.addListener(SQDecorClient::wrapFloorModels);
+        modBus.addListener((net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent event) ->
+                event.register(com.sqdecor.client.model.PatternLinesSource.ID, com.sqdecor.client.model.PatternLinesSource.TYPE));
 
         com.sqdecor.block.entity.LedBlockEntity.clientLoaded = com.sqdecor.client.render.ChunkExtras::lampLoaded;
         com.sqdecor.block.entity.LedBlockEntity.hotAllowed = com.sqdecor.client.render.HotBulbs::allowed;
@@ -88,6 +95,7 @@ public class SQDecorClient {
         event.registerBlockEntityRenderer(ModBlockEntities.LED.get(), LedRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.LAMP.get(), LedRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.MARQUEE.get(), MarqueeRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.DIGITAL_SIGN.get(), com.sqdecor.client.render.DigitalSignRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.IMAGE_MONITOR.get(), ImageMonitorRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.TAPE_ANCHOR.get(), TapeRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.CABLE_RACK.get(), com.sqdecor.client.render.CableRackRenderer::new);
@@ -112,7 +120,8 @@ public class SQDecorClient {
         var models = event.getModels();
         var wrapped = new java.util.IdentityHashMap<net.minecraft.client.resources.model.BakedModel,
                 com.sqdecor.client.model.TemplateModel>();
-        Stream.concat(ModBlocks.INDUSTRIAL.stream(), ModBlocks.FENCES.stream()).map(d -> (Block) d.get()).forEach(block -> {
+        Stream.of(ModBlocks.INDUSTRIAL, ModBlocks.FENCES, com.sqdecor.registry.DecorBlocks.DYED)
+                .flatMap(java.util.List::stream).map(d -> (Block) d.get()).forEach(block -> {
             for (net.minecraft.world.level.block.state.BlockState state : block.getStateDefinition().getPossibleStates()) {
                 var location = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
                 var model = models.get(location);
@@ -121,6 +130,40 @@ public class SQDecorClient {
                 }
             }
         });
+    }
+
+    private static net.minecraft.client.resources.model.ModelResourceLocation floorModel(String texture, String variant) {
+        return net.minecraft.client.resources.model.ModelResourceLocation.standalone(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SQDecor.MODID, "block/floor/" + texture + "_" + variant));
+    }
+
+    private static void registerFloorModels(ModelEvent.RegisterAdditional event) {
+        for (String texture : ModBlocks.FLOOR_TEXTURES) {
+            for (String variant : com.sqdecor.client.model.FloorModel.VARIANTS) event.register(floorModel(texture, variant));
+        }
+    }
+
+    private static void wrapFloorModels(ModelEvent.ModifyBakingResult event) {
+        var models = event.getModels();
+        for (int i = 0; i < ModBlocks.FLOOR_TEXTURES.length; i++) {
+            String texture = ModBlocks.FLOOR_TEXTURES[i];
+            var variants = new net.minecraft.client.resources.model.BakedModel[com.sqdecor.client.model.FloorModel.VARIANTS.length];
+            boolean complete = true;
+            for (int v = 0; v < variants.length; v++) {
+                variants[v] = models.get(floorModel(texture, com.sqdecor.client.model.FloorModel.VARIANTS[v]));
+                if (variants[v] == null) complete = false;
+            }
+            if (!complete) continue;
+            Block block = ModBlocks.FLOORS.get(i).get();
+            for (net.minecraft.world.level.block.state.BlockState state : block.getStateDefinition().getPossibleStates()) {
+                var location = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
+                var model = models.get(location);
+                if (model != null && !(model instanceof com.sqdecor.client.model.TemplateModel)) {
+                    models.put(location, new com.sqdecor.client.model.TemplateModel(
+                            new com.sqdecor.client.model.FloorModel(model, variants)));
+                }
+            }
+        }
     }
 
     private static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
@@ -145,13 +188,16 @@ public class SQDecorClient {
             int rgb = state.getValue(Industrial.COLOR).getTextureDiffuseColor();
             if (level != null && pos != null && state.getBlock() instanceof com.sqdecor.block.industrial.PaintedBlock
                     && level.getBlockEntity(pos) instanceof com.sqdecor.block.entity.PaintBlockEntity be) {
-                if (be.template() != null) return -1;
+                if (be.template() != null) {
+                    return tintIndex == com.sqdecor.client.model.TemplateModel.LINES_TINT
+                            ? com.sqdecor.client.model.TemplateModel.lineColor(be.template()) : -1;
+                }
                 rgb = tintIndex == 1 ? be.accentColor() : be.baseColor();
             }
             return 0xFF000000 | rgb;
         },
                 java.util.stream.Stream.of(ModBlocks.INDUSTRIAL, ModBlocks.FENCES,
-                        com.sqdecor.registry.DecorBlocks.DYED)
+                        com.sqdecor.registry.DecorBlocks.DYED, ModBlocks.FLOORS)
                         .flatMap(java.util.List::stream).map(d -> (Block) d.get()).toArray(Block[]::new));
     }
 
@@ -168,8 +214,27 @@ public class SQDecorClient {
             }
             return 0xFF000000 | rgb;
         }, java.util.stream.Stream.of(ModBlocks.INDUSTRIAL, ModBlocks.FENCES,
-                        com.sqdecor.registry.DecorBlocks.DYED)
+                        com.sqdecor.registry.DecorBlocks.DYED, ModBlocks.FLOORS)
                 .flatMap(java.util.List::stream).map(b -> ((Block) b.get()).asItem()).toArray(Item[]::new));
+    }
+
+    private static void registerCableColors(RegisterColorHandlersEvent.Block event) {
+        event.register((state, level, pos, tintIndex) -> {
+            if (tintIndex < 0 || tintIndex > 2) return -1;
+            DyeColor color = level != null && pos != null
+                    && level.getBlockEntity(pos) instanceof com.sqdecor.block.entity.CableBlockEntity be
+                    ? be.color(tintIndex) : DyeColor.WHITE;
+            return 0xFF000000 | color.getTextureDiffuseColor();
+        }, com.sqdecor.registry.DecorBlocks.CABLES.stream().map(d -> (Block) d.get()).toArray(Block[]::new));
+    }
+
+    private static void registerCableItemColors(RegisterColorHandlersEvent.Item event) {
+        event.register((stack, tintIndex) -> {
+            if (tintIndex < 0 || tintIndex > 2) return -1;
+            List<DyeColor> colors = stack.get(ModDataComponents.CABLE_COLORS.get());
+            DyeColor color = colors != null && tintIndex < colors.size() ? colors.get(tintIndex) : DyeColor.WHITE;
+            return 0xFF000000 | color.getTextureDiffuseColor();
+        }, com.sqdecor.registry.DecorBlocks.CABLES.stream().map(d -> ((Block) d.get()).asItem()).toArray(Item[]::new));
     }
 
     private static void registerItemColors(RegisterColorHandlersEvent.Item event) {

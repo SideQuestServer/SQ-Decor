@@ -1,5 +1,6 @@
 package com.sqdecor.client.render;
 
+import com.sqdecor.client.PerfProbe;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -54,6 +55,12 @@ public class ImageMonitorRenderer implements BlockEntityRenderer<ImageMonitorBlo
 
     @Override
     public void render(ImageMonitorBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        long t = PerfProbe.clock();
+        draw(be, partialTick, pose, buffers, light, overlay);
+        PerfProbe.add(PerfProbe.MONITOR, t);
+    }
+
+    private void draw(ImageMonitorBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         Level level = be.getLevel();
         byte[] pixels = be.pixels();
         if (level == null || pixels == null) return;

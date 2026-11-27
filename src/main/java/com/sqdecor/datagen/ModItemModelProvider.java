@@ -30,6 +30,7 @@ public class ModItemModelProvider extends ItemModelProvider {
                 modLoc("block/" + device.getId().getPath())));
         ModBlocks.MARQUEES.forEach(m -> withExistingParent(m.getId().getPath(), modLoc("block/" + m.getId().getPath())));
         withExistingParent("image_monitor", modLoc("block/image_monitor"));
+        withExistingParent("digital_sign", modLoc("block/digital_sign"));
         ModBlocks.CABLE_RACKS.forEach(r -> withExistingParent(r.getId().getPath(), modLoc("block/" + r.getId().getPath())));
 
         for (DeferredBlock<? extends LampBlock> lamp : ModBlocks.LAMPS) {

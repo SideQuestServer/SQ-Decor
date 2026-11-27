@@ -45,7 +45,7 @@ public class LedRenderer<T extends LedBlockEntity> implements BlockEntityRendere
         boolean bulb = HotBulbs.active(be);
         boolean chain = lamp != null && state.getBlock() instanceof HangLampBlock && !ChunkExtras.chainInMesh(lamp);
         boolean strip = lamp != null && state.getBlock() instanceof com.sqdecor.block.lamp.AnimatedStripBlock;
-        boolean shelf = lamp != null && state.getBlock() instanceof ShelfBlock && lamp.hasShelfItems();
+        boolean shelf = lamp != null && state.getBlock() instanceof ShelfBlock && lamp.hasShelfItems() && ShelfItems.near(lamp);
         boolean lit = !(state.getBlock() instanceof LampBlock lampBlock) || lampBlock.hasLight();
         int mode = be.effectiveLightMode();
         boolean on = lit && state.hasProperty(LedLogic.LIGHT_LEVEL) && state.getValue(LedLogic.LIGHT_LEVEL) > 0
@@ -62,16 +62,43 @@ public class LedRenderer<T extends LedBlockEntity> implements BlockEntityRendere
             return;
         }
         if (PerfProbe.on) PerfProbe.drawn++;
-        if (bulb) HotBulbs.render(be, state, level, pose, buffers, overlay);
-        if (chain) renderChain(lamp, level, pose, buffers);
-        if (strip) StripAnimRenderer.render(lamp, state, level, partialTick, pose, buffers);
-        if (beacon) BeaconRenderer.render(lamp, state, level, partialTick, pose, buffers);
+        long t;
+        if (bulb) {
+            t = PerfProbe.clock();
+            HotBulbs.render(be, state, level, pose, buffers, overlay);
+            PerfProbe.add(PerfProbe.BULB, t);
+        }
+        if (chain) {
+            t = PerfProbe.clock();
+            renderChain(lamp, level, pose, buffers);
+            PerfProbe.add(PerfProbe.CHAIN, t);
+        }
+        if (strip) {
+            t = PerfProbe.clock();
+            StripAnimRenderer.render(lamp, state, level, partialTick, pose, buffers);
+            PerfProbe.add(PerfProbe.STRIP, t);
+        }
+        if (beacon) {
+            t = PerfProbe.clock();
+            BeaconRenderer.render(lamp, state, level, partialTick, pose, buffers);
+            PerfProbe.add(PerfProbe.BEACON, t);
+        }
         if (glow) {
+            t = PerfProbe.clock();
             Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
             GlowRenderer.render(be, state, level, camera, pose, buffers);
+            PerfProbe.add(PerfProbe.GLOW, t);
         }
-        if (cone) SpotConeRenderer.render(lamp, state, pose, buffers);
-        if (shelf) ShelfItems.render(lamp, (ShelfBlock) state.getBlock(), state, level, pose, buffers, overlay);
+        if (cone) {
+            t = PerfProbe.clock();
+            SpotConeRenderer.render(lamp, state, pose, buffers);
+            PerfProbe.add(PerfProbe.CONE, t);
+        }
+        if (shelf) {
+            t = PerfProbe.clock();
+            ShelfItems.render(lamp, (ShelfBlock) state.getBlock(), state, level, pose, buffers, overlay);
+            PerfProbe.add(PerfProbe.SHELF, t);
+        }
     }
 
     @Override

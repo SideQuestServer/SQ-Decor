@@ -51,6 +51,7 @@ public class SQDecor {
         NeoForge.EVENT_BUS.addListener(com.sqdecor.network.ImageMonitorPayload::onChunkSent);
         NeoForge.EVENT_BUS.addListener(com.sqdecor.block.industrial.PaintEvents::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(com.sqdecor.block.industrial.PaintEvents::onPlace);
+        NeoForge.EVENT_BUS.addListener(com.sqdecor.command.SchauwandCommand::register);
 
         if (ModList.get().isLoaded("create")) CreateCompat.register(modBus);
         if (ModList.get().isLoaded("computercraft")) CcCompat.register(modBus);

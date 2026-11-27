@@ -100,6 +100,7 @@ public final class Compendium {
         list.add(chapter("industrial", ModBlocks.industrial("diamond_plate"),
                 entry("industrial_props", ModBlocks.SKIRTING, ModBlocks.WALL_TRIM, ModBlocks.FLOOR_GRATE, ModBlocks.FLOOR_HATCH, ModBlocks.WALL_VENT, ModBlocks.TRAFFIC_CONE, ModBlocks.PYLON_TALL, ModBlocks.BARRIER_POST, ModBlocks.BARRIER_POST_CHAIN, ModBlocks.BARRIER_GATE, ModBlocks.BARRIER_FENCE, ModBlocks.JERSEY_BARRIER, ModBlocks.BARREL, ModBlocks.RAILING, ModBlocks.LADDER, ModBlocks.HAZARD_STRIP, ModBlocks.BOLLARD, ModBlocks.PALLET, ModBlocks.CRATE, ModBlocks.CONSTRUCTION_BLINKER),
                 entry("industrial_blocks", industrialBlocks()),
+                entry("floors", ModBlocks.FLOORS.stream().map(f -> (ItemLike) f.get()).toArray(ItemLike[]::new)),
                 entry("frames", com.sqdecor.registry.DecorBlocks.FRAMES.toArray(ItemLike[]::new)),
                 entry("walkway", com.sqdecor.registry.DecorBlocks.WALKWAY),
                 entry("industrial_controls", com.sqdecor.registry.DecorBlocks.INDUSTRIAL_LEVER, com.sqdecor.registry.DecorBlocks.ROTARY_SWITCH, com.sqdecor.registry.DecorBlocks.EMERGENCY_STOP, com.sqdecor.registry.DecorBlocks.SWITCH_CABINET, com.sqdecor.registry.DecorBlocks.FUSE_BOX),
@@ -115,7 +116,8 @@ public final class Compendium {
                 entry("style_fences", ModBlocks.FENCES.stream().map(f -> (ItemLike) f.get()).toArray(ItemLike[]::new))));
         list.add(chapter("marquee", ModItems.LED_MARQUEE,
                 entry("marquee", ModItems.LED_MARQUEE, ModItems.MARQUEE_FRAMED, ModItems.MARQUEE_HAZARD, ModItems.MARQUEE_SLIM,
-                        ModItems.MARQUEE_BEZEL, ModItems.MARQUEE_EXIT)));
+                        ModItems.MARQUEE_BEZEL, ModItems.MARQUEE_EXIT),
+                entry("digital_sign", ModItems.DIGITAL_SIGN)));
         list.add(chapter("compat", Items.PISTON,
                 entry("computers", optional("computercraft:computer_normal", Items.REDSTONE)).noRecipes(),
                 entry("monitor", ModBlocks.IMAGE_MONITOR),

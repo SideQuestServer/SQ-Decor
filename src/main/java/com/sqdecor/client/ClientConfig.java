@@ -14,6 +14,7 @@ public final class ClientConfig {
     public static final ModConfigSpec.BooleanValue OCCLUSION_CULLING;
     public static final ModConfigSpec.BooleanValue CHUNK_MESHES;
     public static final ModConfigSpec.IntValue SCREEN_VIEW_DISTANCE;
+    public static final ModConfigSpec.IntValue SHELF_ITEM_DISTANCE;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -42,6 +43,9 @@ public final class ClientConfig {
         SCREEN_VIEW_DISTANCE = builder.comment("Draw marquees up to this many blocks away; image monitors a bit further the larger they are")
                 .translation("sqdecor.configuration.screen_view_distance")
                 .defineInRange("screen_view_distance", 64, 16, 256);
+        SHELF_ITEM_DISTANCE = builder.comment("Draw the items on shelves up to this many blocks away (every item is drawn again every frame)")
+                .translation("sqdecor.configuration.shelf_item_distance")
+                .defineInRange("shelf_item_distance", 32, 8, 256);
         SPEC = builder.build();
     }
 }

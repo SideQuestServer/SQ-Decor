@@ -30,6 +30,7 @@ public final class ModItems {
 
     static {
         ModBlocks.FENCES.forEach(ITEMS::registerSimpleBlockItem);
+        ModBlocks.FLOORS.forEach(ITEMS::registerSimpleBlockItem);
     }
 
     static {
@@ -50,6 +51,7 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> MARQUEE_SLIM = ITEMS.registerSimpleBlockItem(ModBlocks.MARQUEE_SLIM);
     public static final DeferredItem<BlockItem> MARQUEE_BEZEL = ITEMS.registerSimpleBlockItem(ModBlocks.MARQUEE_BEZEL);
     public static final DeferredItem<BlockItem> MARQUEE_EXIT = ITEMS.registerSimpleBlockItem(ModBlocks.MARQUEE_EXIT);
+    public static final DeferredItem<BlockItem> DIGITAL_SIGN = ITEMS.registerSimpleBlockItem(ModBlocks.DIGITAL_SIGN);
     public static final DeferredItem<BlockItem> IMAGE_MONITOR = ITEMS.registerSimpleBlockItem(ModBlocks.IMAGE_MONITOR);
 
     static {

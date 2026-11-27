@@ -31,6 +31,11 @@ public final class ModDataComponents {
                     builder -> builder.persistent(net.minecraft.core.registries.BuiltInRegistries.BLOCK.byNameCodec())
                             .networkSynchronized(ByteBufCodecs.registry(Registries.BLOCK)));
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<java.util.List<net.minecraft.world.item.DyeColor>>> CABLE_COLORS =
+            COMPONENTS.registerComponentType("cable_colors",
+                    builder -> builder.persistent(net.minecraft.world.item.DyeColor.CODEC.listOf())
+                            .networkSynchronized(net.minecraft.world.item.DyeColor.STREAM_CODEC.apply(ByteBufCodecs.list(3))));
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHANNEL =
             COMPONENTS.registerComponentType("channel",
                     builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.VAR_INT));

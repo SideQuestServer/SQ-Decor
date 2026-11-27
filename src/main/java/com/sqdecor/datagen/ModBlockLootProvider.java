@@ -30,7 +30,7 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
         ModBlocks.LAMPS.forEach(lamp -> dropWithLook(lamp.get()));
         add(ModBlocks.SHELF_TOP.get(), noDrop());
 
-        java.util.stream.Stream.of(ModBlocks.INDUSTRIAL, ModBlocks.FENCES).flatMap(java.util.List::stream).forEach(block -> {
+        java.util.stream.Stream.of(ModBlocks.INDUSTRIAL, ModBlocks.FENCES, ModBlocks.FLOORS).flatMap(java.util.List::stream).forEach(block -> {
             Block b = block.get();
             add(b, LootTable.lootTable().withPool(applyExplosionCondition(b, LootPool.lootPool()
                     .setRolls(ConstantValue.exactly(1))
@@ -39,12 +39,14 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
 
         ModBlocks.MARQUEES.forEach(m -> dropSelf(m.get()));
         dropSelf(ModBlocks.IMAGE_MONITOR.get());
+        dropSelf(ModBlocks.DIGITAL_SIGN.get());
         add(ModBlocks.TAPE_ANCHOR.get(), noDrop());
         add(ModBlocks.CABLE_CLIP.get(), noDrop());
         ModBlocks.CABLE_RACKS.forEach(r -> dropSelf(r.get()));
         com.sqdecor.registry.DecorBlocks.ALL.forEach(holder -> {
             Block b = holder.get();
             if (com.sqdecor.registry.DecorBlocks.NO_DROP.contains(holder)) { add(b, noDrop()); return; }
+            if (com.sqdecor.registry.DecorBlocks.CABLES.contains(holder)) { dropWithComponent(b, ModDataComponents.CABLE_COLORS.get()); return; }
             var keep = com.sqdecor.registry.DecorBlocks.KEEP.get(holder);
             if (keep == null) { dropSelf(b); return; }
             CopyBlockState.Builder copy = CopyBlockState.copyState(b);

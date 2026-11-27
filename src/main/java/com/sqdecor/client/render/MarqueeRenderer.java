@@ -1,5 +1,6 @@
 package com.sqdecor.client.render;
 
+import com.sqdecor.client.PerfProbe;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -30,6 +31,12 @@ public class MarqueeRenderer implements BlockEntityRenderer<MarqueeBlockEntity> 
 
     @Override
     public void render(MarqueeBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        long t = PerfProbe.clock();
+        draw(be, partialTick, pose, buffers, light, overlay);
+        PerfProbe.add(PerfProbe.MARQUEE, t);
+    }
+
+    private void draw(MarqueeBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         Level level = be.getLevel();
         if (level == null || !be.isOn() || LateBuffers.shadowPass()) return;
         BlockState state = be.getBlockState();

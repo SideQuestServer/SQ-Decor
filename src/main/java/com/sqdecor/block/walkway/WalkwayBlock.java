@@ -1,6 +1,7 @@
 package com.sqdecor.block.walkway;
 
 import com.sqdecor.block.industrial.Industrial;
+import com.sqdecor.block.industrial.PaintedBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,7 +32,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class WalkwayBlock extends Block {
+public class WalkwayBlock extends Block implements PaintedBlock {
     public static final EnumProperty<SlabType> HALF = EnumProperty.create("half", SlabType.class, SlabType.BOTTOM, SlabType.TOP);
     public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
     public static final BooleanProperty EAST = BlockStateProperties.EAST;
@@ -155,5 +156,17 @@ public class WalkwayBlock extends Block {
         BlockState out = state;
         for (Direction d : Direction.Plane.HORIZONTAL) out = out.setValue(rail(mirror.mirror(d)), state.getValue(rail(d)));
         return out;
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(BlockState state, net.minecraft.world.phys.HitResult target,
+                                       net.minecraft.world.level.LevelReader level, BlockPos pos, Player player) {
+        return Industrial.pick(state, level, pos);
+    }
+
+    @Override
+    protected java.util.List<ItemStack> getDrops(BlockState state,
+            net.minecraft.world.level.storage.loot.LootParams.Builder builder) {
+        return Industrial.withPaint(super.getDrops(state, builder), builder);
     }
 }

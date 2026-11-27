@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 import com.sqdecor.SQDecor;
+import com.sqdecor.block.floor.FloorBlock;
 import com.sqdecor.block.industrial.IndustrialBlock;
 import net.minecraft.world.level.block.Block;
 import com.sqdecor.block.industrial.StyleFenceBlock;
@@ -423,6 +424,14 @@ public final class ModBlocks {
     public static final DeferredBlock<MarqueeBlock> MARQUEE_BEZEL = marquee("marquee_bezel");
     public static final DeferredBlock<MarqueeBlock> MARQUEE_EXIT = marquee("marquee_exit");
 
+    public static final DeferredBlock<com.sqdecor.block.sign.DigitalSignBlock> DIGITAL_SIGN = BLOCKS.register("digital_sign",
+            () -> new com.sqdecor.block.sign.DigitalSignBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(1.0f)
+                    .sound(SoundType.METAL)
+                    .lightLevel(state -> 5)
+                    .noOcclusion()));
+
     private static DeferredBlock<MarqueeBlock> marquee(String name) {
         DeferredBlock<MarqueeBlock> block = BLOCKS.register(name,
                 () -> new MarqueeBlock(BlockBehaviour.Properties.of()
@@ -456,6 +465,15 @@ public final class ModBlocks {
 
     public static DeferredBlock<? extends Block> industrial(String texture) {
         return INDUSTRIAL.get(java.util.Arrays.asList(INDUSTRIAL_TEXTURES).indexOf(texture));
+    }
+
+    public static final String[] FLOOR_TEXTURES = {"plain_plate", "tread_plate", "grating", "corner_rivet_plates", "ridged_plates", "long_plates", "studs", "perforated_plate", "lens_plate", "bolt_tiles", "weld_plates", "diamond_grate", "slot_vents", "octagon_tiles", "inset_tiles", "big_tiles", "brick_pavers", "cobble_pavers", "mosaic", "concrete_slabs", "diamond_tiles", "terrazzo"};
+    public static final List<DeferredBlock<FloorBlock>> FLOORS = new ArrayList<>();
+
+    static {
+        for (String texture : FLOOR_TEXTURES) {
+            FLOORS.add(BLOCKS.register("floor_" + texture, () -> new FloorBlock(industrialProperties(false))));
+        }
     }
 
     public static final String[] FENCE_STYLES = {"mechanical", "industrial", "medical", "scifi"};

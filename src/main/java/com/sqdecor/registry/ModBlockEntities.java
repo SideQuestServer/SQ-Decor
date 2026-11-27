@@ -39,14 +39,19 @@ public final class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.sqdecor.block.entity.PaintBlockEntity>> PAINT =
             BLOCK_ENTITIES.register("paint", () -> BlockEntityType.Builder.of(com.sqdecor.block.entity.PaintBlockEntity::new,
-                    java.util.stream.Stream.concat(ModBlocks.INDUSTRIAL.stream(), ModBlocks.FENCES.stream())
-                            .map(DeferredBlock::get).toArray(Block[]::new)
+                    java.util.stream.Stream.of(ModBlocks.INDUSTRIAL, ModBlocks.FENCES, DecorBlocks.DYED, ModBlocks.FLOORS)
+                            .flatMap(java.util.List::stream).map(d -> (Block) d.get()).toArray(Block[]::new)
             ).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MarqueeBlockEntity>> MARQUEE =
             BLOCK_ENTITIES.register("marquee", () -> BlockEntityType.Builder.of(MarqueeBlockEntity::new,
                     ModBlocks.MARQUEES.stream().map(b -> (net.minecraft.world.level.block.Block) b.get())
                             .toArray(net.minecraft.world.level.block.Block[]::new)
+            ).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.sqdecor.block.entity.DigitalSignBlockEntity>> DIGITAL_SIGN =
+            BLOCK_ENTITIES.register("digital_sign", () -> BlockEntityType.Builder.of(com.sqdecor.block.entity.DigitalSignBlockEntity::new,
+                    ModBlocks.DIGITAL_SIGN.get()
             ).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TapeAnchorBlockEntity>> TAPE_ANCHOR =
@@ -57,6 +62,12 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.sqdecor.block.entity.CableRackBlockEntity>> CABLE_RACK =
             BLOCK_ENTITIES.register("cable_rack", () -> BlockEntityType.Builder.of(com.sqdecor.block.entity.CableRackBlockEntity::new,
                     ModBlocks.CABLE_RACKS.stream().map(b -> (net.minecraft.world.level.block.Block) b.get())
+                            .toArray(net.minecraft.world.level.block.Block[]::new)
+            ).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.sqdecor.block.entity.CableBlockEntity>> CABLE =
+            BLOCK_ENTITIES.register("cable", () -> BlockEntityType.Builder.of(com.sqdecor.block.entity.CableBlockEntity::new,
+                    DecorBlocks.CABLES.stream().map(b -> (net.minecraft.world.level.block.Block) b.get())
                             .toArray(net.minecraft.world.level.block.Block[]::new)
             ).build(null));
 

@@ -1,6 +1,11 @@
 package com.sqdecor.block.industrial;
 
+import com.sqdecor.block.entity.LampBlockEntity;
 import com.sqdecor.block.entity.PaintBlockEntity;
+import com.sqdecor.block.lamp.LampBlock;
+import com.sqdecor.block.lamp.ShelfBlock;
+import com.sqdecor.block.lamp.ShelfTopBlock;
+import com.sqdecor.lamp.LampPart;
 import com.sqdecor.item.LedTunerItem;
 import com.sqdecor.item.TunerSettings;
 
@@ -8,9 +13,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
@@ -29,12 +32,15 @@ public final class PaintEvents {
 
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         Level level = event.getLevel();
-        if (!(level.getBlockState(event.getPos()).getBlock() instanceof PaintedBlock)) return;
+        if (!(level.getBlockState(event.getPos()).getBlock() instanceof PaintedBlock)) {
+            lampTexture(event, level);
+            return;
+        }
         ItemStack stack = event.getItemStack();
         boolean sneaking = event.getEntity().isShiftKeyDown();
 
         if (stack.getItem() instanceof DyeItem dye) {
-            if (!level.isClientSide) remember(event.getEntity(), dye.getDyeColor(), -1, null);
+            if (!level.isClientSide) remember(event.getEntity(), dye.getDyeColor(), -1);
             return;
         }
 
@@ -72,10 +78,15 @@ public final class PaintEvents {
             return;
         }
         if (stack.isEmpty() && event.getHand() == InteractionHand.MAIN_HAND
-                && level.getBlockEntity(event.getPos()) instanceof PaintBlockEntity be && be.template() != null) {
+                && level.getBlockEntity(event.getPos()) instanceof PaintBlockEntity be) {
+            BlockState state = level.getBlockState(event.getPos());
+            boolean dyed = state.hasProperty(Industrial.COLOR) && state.getValue(Industrial.COLOR) != DyeColor.WHITE;
+            if (be.template() == null && be.paint().isNone() && !dyed) return;
             if (!level.isClientSide) {
+                if (dyed) level.setBlock(event.getPos(), state.setValue(Industrial.COLOR, DyeColor.WHITE), Block.UPDATE_ALL);
                 be.setTemplate(null);
-                remember(event.getEntity(), level, event.getPos(), be);
+                be.set(-1, -1);
+                event.getEntity().getPersistentData().remove(KEY);
                 event.getEntity().displayClientMessage(Component.translatable("message.sqdecor.block_template_cleared"), true);
                 level.playSound(null, event.getPos(), SoundEvents.DYE_USE, SoundSource.BLOCKS, 1f, 1f);
             }
@@ -96,24 +107,40 @@ public final class PaintEvents {
         if (color != DyeColor.WHITE) level.setBlock(pos, state.setValue(Industrial.COLOR, color), Block.UPDATE_ALL);
         int base = look.contains("base") ? look.getInt("base") : -1;
         if (base >= 0) be.set(base, -1);
-        ResourceLocation id = ResourceLocation.tryParse(look.getString("template"));
-        if (id != null) BuiltInRegistries.BLOCK.getOptional(id).filter(PaintBlockEntity::canUseAsTemplate)
-                .ifPresent(block -> be.setTemplate(block.defaultBlockState()));
     }
 
     private static final String KEY = "sqdecor_paint";
 
+    private static void lampTexture(PlayerInteractEvent.RightClickBlock event, Level level) {
+        if (!event.getEntity().isShiftKeyDown()) return;
+        if (!(event.getItemStack().getItem() instanceof BlockItem item) || !LampBlockEntity.canUseAsTexture(item.getBlock())) return;
+        BlockPos pos = event.getPos();
+        if (level.getBlockState(pos).getBlock() instanceof ShelfTopBlock
+                && level.getBlockState(pos.below()).getBlock() instanceof ShelfBlock) {
+            pos = pos.below();
+        }
+        if (!(level.getBlockState(pos).getBlock() instanceof LampBlock lamp)) return;
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof LampBlockEntity be) {
+            LampPart part = be.textureNext(lamp.clickOrder(), item.getBlock());
+            if (part == null) {
+                event.getEntity().displayClientMessage(Component.translatable("message.sqdecor.lamp_no_case"), true);
+            } else {
+                LampBlock.show(event.getEntity(), part, item.getBlock().getName());
+            }
+        }
+        finish(event, level);
+    }
+
     private static void remember(Player player, Level level, BlockPos pos, PaintBlockEntity be) {
         BlockState state = level.getBlockState(pos);
         DyeColor color = state.hasProperty(Industrial.COLOR) ? state.getValue(Industrial.COLOR) : DyeColor.WHITE;
-        remember(player, color, be.base(), be.template());
+        remember(player, color, be.base());
     }
 
-    private static void remember(Player player, DyeColor color, int base, BlockState template) {
+    private static void remember(Player player, DyeColor color, int base) {
         CompoundTag look = new CompoundTag();
         if (color != DyeColor.WHITE) look.putString("color", color.getName());
         if (base >= 0) look.putInt("base", base);
-        if (template != null) look.putString("template", BuiltInRegistries.BLOCK.getKey(template.getBlock()).toString());
         if (look.isEmpty()) {
             player.getPersistentData().remove(KEY);
         } else {

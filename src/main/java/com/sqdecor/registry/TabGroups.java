@@ -75,7 +75,7 @@ public final class TabGroups {
             "wall_terminal", "radar_screen", "blinken_panel", "status_board", "oscilloscope", "network_switch",
             "patch_panel", "ups_unit", "tablet_stand", "desk_terminal", "monitor_wall", "clock_digital",
             "hologram_projector");
-    private static final Set<String> SIGNS = Set.of("exit_sign_left", "exit_sign_right", "exit_sign_down",
+    private static final Set<String> SIGNS = Set.of("digital_sign", "exit_sign_left", "exit_sign_right", "exit_sign_down",
             "assembly_point_sign", "status_light", "seven_segment", "dot_display", "arrow_signal", "cross_signal",
             "bar_display", "signal_post", "traffic_light");
     private static final Set<String> WARNING = Set.of("beacon_blue", "beacon_red", "beacon_orange", "stack_light",
@@ -92,6 +92,7 @@ public final class TabGroups {
         if (byList != null) return byList;
         Map<Item, String> map = new java.util.HashMap<>();
         put(map, ModBlocks.INDUSTRIAL, "industrial");
+        put(map, ModBlocks.FLOORS, "industrial");
         put(map, ModBlocks.FENCES, "style_blocks");
         ModBlocks.STYLE_MODELS.values().forEach(list -> put(map, list, "style_sets"));
         put(map, ModBlocks.SWITCHES, "controls");

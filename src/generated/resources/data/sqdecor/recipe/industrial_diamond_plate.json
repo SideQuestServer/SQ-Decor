@@ -3,23 +3,14 @@
   "category": "building",
   "ingredients": [
     {
-      "item": "minecraft:iron_ingot"
-    },
-    {
-      "item": "minecraft:iron_ingot"
-    },
-    {
-      "item": "minecraft:iron_ingot"
-    },
-    {
-      "item": "minecraft:iron_ingot"
-    },
-    {
       "item": "minecraft:stone"
+    },
+    {
+      "item": "minecraft:cobblestone"
     }
   ],
   "result": {
-    "count": 8,
+    "count": 4,
     "id": "sqdecor:industrial_diamond_plate"
   }
 }

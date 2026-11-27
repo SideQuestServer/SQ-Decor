@@ -30,7 +30,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
     protected void addTags(HolderLookup.Provider registries) {
         tag(ModTags.LEDS).add(ModBlocks.LED_BULB.get(), ModBlocks.LED_CAGE_BULB.get());
         ModBlocks.LAMPS.forEach(lamp -> tag(ModTags.LEDS).add(lamp.get()));
-        tag(ModTags.DECOR).add(ModBlocks.IMAGE_MONITOR.get(), ModBlocks.CABLE_CLIP.get());
+        tag(ModTags.DECOR).add(ModBlocks.IMAGE_MONITOR.get(), ModBlocks.CABLE_CLIP.get(), ModBlocks.DIGITAL_SIGN.get());
         ModBlocks.MARQUEES.forEach(m -> tag(ModTags.DECOR).add(m.get()));
         ModBlocks.CABLE_RACKS.forEach(r -> tag(ModTags.DECOR).add(r.get()));
         ModBlocks.SWITCHES.forEach(device -> tag(ModTags.DECOR).add(device.get()));
@@ -41,6 +41,8 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         });
         ModBlocks.INDUSTRIAL.forEach(block -> tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE).add(block.get()));
         ModBlocks.INDUSTRIAL.forEach(block -> tag(ModTags.DECOR).add(block.get()));
+        ModBlocks.FLOORS.forEach(block -> tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE).add(block.get()));
+        ModBlocks.FLOORS.forEach(block -> tag(ModTags.DECOR).add(block.get()));
         ModBlocks.FENCES.forEach(block -> {
                     tag(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE).add(block.get());
                     tag(ModTags.DECOR).add(block.get());

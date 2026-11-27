@@ -172,6 +172,9 @@ public class ModBlockStateProvider extends BlockStateProvider {
     }
 
     private void marquee() {
+        ModelFile sign = blockbench("digital_sign");
+        getVariantBuilder(ModBlocks.DIGITAL_SIGN.get()).forAllStates(state ->
+                ConfiguredModel.builder().modelFile(sign).rotationY(yFor(state.getValue(com.sqdecor.block.sign.DigitalSignBlock.FACING))).build());
         for (var block : ModBlocks.MARQUEES) {
             ModelFile model = blockbench(block.getId().getPath());
             getVariantBuilder(block.get()).forAllStatesExcept(state ->

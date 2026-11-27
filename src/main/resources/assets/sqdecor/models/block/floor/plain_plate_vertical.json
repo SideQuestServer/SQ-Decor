@@ -1,0 +1,8 @@
+{
+  "parent": "sqdecor:block/floor/floor_quarters",
+  "textures": {
+    "top": "sqdecor:block/floor/plain_plate_vertical",
+    "side": "sqdecor:block/floor/plain_plate_open",
+    "bottom": "sqdecor:block/floor/plain_plate_open"
+  }
+}

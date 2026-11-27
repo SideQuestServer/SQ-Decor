@@ -13,11 +13,11 @@
           "type": "minecraft:item",
           "functions": [
             {
-              "block": "sqdecor:cable_1_anchor",
-              "function": "minecraft:copy_state",
-              "properties": [
-                "color"
-              ]
+              "function": "minecraft:copy_components",
+              "include": [
+                "sqdecor:cable_colors"
+              ],
+              "source": "block_entity"
             }
           ],
           "name": "sqdecor:cable_1_anchor"

@@ -1,0 +1,24 @@
+{
+  "sources": [
+    {
+      "type": "sqdecor:pattern_lines",
+      "source": "block/industrial"
+    },
+    {
+      "type": "sqdecor:pattern_lines",
+      "source": "block/frame"
+    },
+    {
+      "type": "sqdecor:pattern_lines",
+      "source": "block/floor"
+    },
+    {
+      "type": "sqdecor:pattern_lines",
+      "source": "block/pipe"
+    },
+    {
+      "type": "sqdecor:pattern_lines",
+      "source": "block/control"
+    }
+  ]
+}

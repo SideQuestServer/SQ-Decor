@@ -6,25 +6,28 @@ import java.util.Map;
 import org.jetbrains.annotations.Nullable;
 
 import com.sqdecor.block.Attached;
-import com.sqdecor.block.industrial.Industrial;
+import com.sqdecor.block.entity.CableBlockEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -34,7 +37,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class CableBlock extends Block implements Attached {
+public class CableBlock extends Block implements Attached, EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final BooleanProperty ROTATED = BooleanProperty.create("rotated");
 
@@ -49,17 +52,28 @@ public class CableBlock extends Block implements Attached {
         SHAPES.put(Direction.EAST, box(0, 0, 0, 2, 16, 16));
     }
 
-    public CableBlock(Properties properties) {
+    private final int wires;
+
+    public CableBlock(Properties properties, int wires) {
         super(properties);
+        this.wires = Math.max(1, Math.min(CableBlockEntity.MAX_WIRES, wires));
         registerDefaultState(stateDefinition.any()
                 .setValue(FACING, Direction.UP)
-                .setValue(ROTATED, false)
-                .setValue(Industrial.COLOR, DyeColor.WHITE));
+                .setValue(ROTATED, false));
+    }
+
+    public int wires() {
+        return wires;
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, ROTATED, Industrial.COLOR);
+        builder.add(FACING, ROTATED);
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new CableBlockEntity(pos, state);
     }
 
     @Override
@@ -87,7 +101,16 @@ public class CableBlock extends Block implements Attached {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        return Industrial.dye(state, level, pos, stack);
+        if (!(stack.getItem() instanceof DyeItem dye)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof CableBlockEntity be) {
+            int wire = be.paintNext(dye.getDyeColor());
+            Component color = Component.translatable("color.minecraft." + dye.getDyeColor().getName());
+            player.displayClientMessage(wires == 1
+                    ? Component.translatable("message.sqdecor.thin_cable_painted", color)
+                    : Component.translatable("message.sqdecor.cable_wire_painted", wire + 1, wires, color), true);
+            level.playSound(null, pos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1f, 1f);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
@@ -103,7 +126,9 @@ public class CableBlock extends Block implements Attached {
 
     @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
-        return Industrial.pick(state, level, pos);
+        ItemStack stack = new ItemStack(this);
+        if (level.getBlockEntity(pos) instanceof CableBlockEntity be) stack.applyComponents(be.collectComponents());
+        return stack;
     }
 
     @Override

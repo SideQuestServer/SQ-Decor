@@ -1,5 +1,6 @@
 package com.sqdecor.client.render;
 
+import com.sqdecor.client.PerfProbe;
 import org.joml.Matrix4f;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -53,6 +54,12 @@ public class TapeRenderer implements BlockEntityRenderer<TapeAnchorBlockEntity> 
 
     @Override
     public void render(TapeAnchorBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        long t = PerfProbe.clock();
+        draw(be, partialTick, pose, buffers, light, overlay);
+        PerfProbe.add(PerfProbe.TAPE, t);
+    }
+
+    private void draw(TapeAnchorBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         Level level = be.getLevel();
         if (level == null || be.links().isEmpty()) return;
         if (!(be.getBlockState().getBlock() instanceof TapeAnchorBlock)) return;

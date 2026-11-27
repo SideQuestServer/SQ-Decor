@@ -123,16 +123,19 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_led_bulb", has(ModItems.LED_BULB.get()))
                 .save(output);
 
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, ModBlocks.industrial("diamond_plate").get(), 8)
-                .requires(Items.IRON_INGOT, 4)
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, ModBlocks.industrial("diamond_plate").get(), 4)
                 .requires(Items.STONE)
-                .unlockedBy("has_iron_ingot", has(Items.IRON_INGOT))
+                .requires(Items.COBBLESTONE)
+                .unlockedBy("has_stone", has(Items.STONE))
                 .save(output);
         for (String texture : ModBlocks.INDUSTRIAL_TEXTURES) {
             Item block = ModBlocks.industrial(texture).get().asItem();
             if (!texture.equals("diamond_plate")) {
                 stonecutAs(output, ModBlocks.industrial("diamond_plate").get(), block);
             }
+        }
+        for (var floor : ModBlocks.FLOORS) {
+            stonecutAs(output, ModBlocks.industrial("diamond_plate").get(), floor.get());
         }
 
         styles(output);
@@ -261,7 +264,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_glowstone_dust", has(Items.GLOWSTONE_DUST))
                 .save(output);
         stonecut(output, ModItems.LED_MARQUEE.get(), ModItems.MARQUEE_FRAMED.get(), ModItems.MARQUEE_HAZARD.get(),
-                ModItems.MARQUEE_SLIM.get(), ModItems.MARQUEE_BEZEL.get(), ModItems.MARQUEE_EXIT.get());
+                ModItems.MARQUEE_SLIM.get(), ModItems.MARQUEE_BEZEL.get(), ModItems.MARQUEE_EXIT.get(), ModItems.DIGITAL_SIGN.get());
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.HANDBOOK.get())
                 .requires(Items.BOOK)

@@ -59,17 +59,17 @@ public final class DecorBlocks {
     public static final DeferredBlock<CableBlock> CABLE_1 = cable(1);
     public static final DeferredBlock<CableBlock> CABLE_2 = cable(2);
     public static final DeferredBlock<CableBlock> CABLE_3 = cable(3);
-    public static final DeferredBlock<CableBlock> CABLE_1_ANCHOR = cable("cable_1_anchor");
-    public static final DeferredBlock<CableBlock> CABLE_2_ANCHOR = cable("cable_2_anchor");
-    public static final DeferredBlock<CableBlock> CABLE_3_ANCHOR = cable("cable_3_anchor");
+    public static final DeferredBlock<CableBlock> CABLE_1_ANCHOR = cable("cable_1_anchor", 1);
+    public static final DeferredBlock<CableBlock> CABLE_2_ANCHOR = cable("cable_2_anchor", 2);
+    public static final DeferredBlock<CableBlock> CABLE_3_ANCHOR = cable("cable_3_anchor", 3);
 
     private static DeferredBlock<CableBlock> cable(int wires) {
-        return cable("cable_" + wires);
+        return cable("cable_" + wires, wires);
     }
 
-    private static DeferredBlock<CableBlock> cable(String name) {
-        DeferredBlock<CableBlock> holder = dyed(name, () -> new CableBlock(BlockBehaviour.Properties.of()
-                .mapColor(MapColor.WOOL).strength(0.2f).sound(SoundType.WOOL).noCollission().noOcclusion()));
+    private static DeferredBlock<CableBlock> cable(String name, int wires) {
+        DeferredBlock<CableBlock> holder = block(name, () -> new CableBlock(BlockBehaviour.Properties.of()
+                .mapColor(MapColor.WOOL).strength(0.2f).sound(SoundType.WOOL).noCollission().noOcclusion(), wires));
         BY_HAND.add(holder);
         CABLES.add(holder);
         return holder;
